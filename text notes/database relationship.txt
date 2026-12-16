@@ -1,0 +1,33 @@
+Final relationship overview
+user_authentication
+
+user_id — Primary key
+
+financial_user_data
+
+user_id — PK, FK
+
+adult_account_id — FK
+
+
+expenses_report
+
+expense_id — PK
+
+user_id — FK
+
+reviewed_by — FK
+
+
+weekly_expense_percentages
+
+daily_chart_id — PK
+
+user_id — FK, UNIQUE
+
+
+weekly_stats
+
+weekly_stats_id — PK
+
+user_id — FK

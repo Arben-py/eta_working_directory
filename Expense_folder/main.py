@@ -1,0 +1,105 @@
+
+    # ============================================================
+    # Expense Tracker — Application Entry Point
+    # Developed by: Arben Bajrami
+    #
+    # This script manages the application's startup process and
+    # determines which interface or subsystem should be launched.
+    #
+    # Development Note:
+    # This application was built as a learning project alongside
+    # the developer's ongoing study of Python and software development.
+    # Some implementation decisions reflect the project's current
+    # stage of development and may be revised in future versions.
+    #
+    # If you are reviewing this code, please consider its intended
+    # purpose, current scope, and development context. Constructive
+    # criticism is welcome, as the goal is to learn, improve, and
+    # build a more reliable application over time.
+    #
+    # Version: 1.0 Alpha
+    # ============================================================
+
+
+
+import Splash.splash as splash
+import Login.Expense_Tracker_Authentification_UI as login_ui
+import App_interfaces.Expense_Tracker_App as main_app
+import App_interfaces.Expense_Tracker_App_Backend as backend
+import tkinter as tk
+import os
+import sys
+from Utilities.ETA_helpers import resource_path
+from Database import __init__db as database
+
+
+base = os.path.dirname(os.path.dirname(sys.executable))
+base_path = os.path.dirname(os.path.abspath(__file__))
+
+session_file = os.path.join(
+    base_path,
+    "Expense_Tracker_session_file.json"
+)
+
+class Window_Manager:
+    def __init__(self) -> None:
+        """
+        Window manager class allowing the software to manage wich 
+        window of the application will open.    
+        
+        """
+        self.managing_window = tk.Tk()
+        self.managing_window.withdraw()
+        self.managing_window.title("Expense Tracker Application")
+        self.managing_window.iconbitmap(default=resource_path("assets\\App_icon\\Expense_icon.ico"))
+        self._backend_sys_ = None
+
+        self.open_splash_screen()
+        self.__init__backend()
+
+
+        self.managing_window.mainloop()
+    
+    def __init__backend(self):
+        """
+        Function to construct the instance of the backend class and database file.
+        There is one backend system for this application.
+        """
+        self._backend_sys_ = backend.ExpenseTrackerBackend()
+        database.create_database()
+
+
+        
+    def open_splash_screen(self):
+        """
+        Function to open splash screen of the application. 
+        If there is a session file existing the user will access the main app.
+        If not the log in system will pop up.
+        """
+        splash.splash_screen_window(self.splash_finished,self.managing_window)
+    
+    def splash_finished(self):
+        """
+        Function to decide wich part of the app should be opened next.
+        -Login system ...
+        -Expense Tracker Application...
+
+        """
+        if not os.path.exists(resource_path("UserData\\Expense_Tracker_session_file.json")):
+            login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_)
+        
+        
+        if os.path.exists(resource_path("UserData\\Expense_Tracker_session_file.json")):
+            main_app.get_startup_data(self.managing_window,self._backend_sys_)
+
+        
+    def login_finished(self,
+                       id=int|None):
+        """
+        Function to open main app after user has already created an account.
+        """
+        main_app.get_startup_data(self.managing_window,self._backend_sys_,id)
+
+    
+       
+Window_Manager()

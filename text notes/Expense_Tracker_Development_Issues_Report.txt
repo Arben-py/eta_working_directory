@@ -1,0 +1,248 @@
+EXPENSE TRACKER Development Issues and Improvement Report Prepared: 14
+December 2026
+
+PURPOSE This report consolidates the development problems, requested
+improvements, and additional risks identified for the Expense Tracker
+project. It is intended to serve as a development checklist and planning
+document, not as an implementation specification.
+
+1.  PERFORMANCE AND USER INTERFACE
+
+1.1 Loading speed - Improve application startup time. - Reduce loading
+time when opening interfaces and retrieving data. - Identify slow
+database queries and expensive calculations. - Measure chart-rendering
+and dashboard-loading time.
+
+1.2 Interface smoothness - Improve responsiveness during navigation. -
+Avoid unnecessary widget recreation. - Review widget lifecycle
+management. - Investigate UI freezes during database operations or chart
+rendering. - Test the application on lower-specification computers.
+
+1.3 Memory usage and caching - Measure idle, normal-use, and peak RAM
+consumption. - Monitor memory growth during repeated navigation. -
+Investigate possible memory leaks. - Review the existing in-memory
+caches, including cached chart and widget objects. - Define cache size
+limits, expiration rules, and invalidation behavior. - Avoid retaining
+obsolete widgets, images, or chart objects. - Measure whether caching
+actually improves performance before adding dependencies.
+
+2.  AUTHENTICATION AND SESSION MANAGEMENT
+
+2.1 Logout - Add a logout feature. - Ensure the current user’s session
+is ended correctly. - Ensure user-specific data is cleared from the
+active interface and in-memory state. - Prevent the previous user’s
+information from remaining visible after logout.
+
+2.2 Per-user sessions - Recreate and review the session logic for each
+user. - Ensure a session belongs to the authenticated user. - Handle
+missing, invalid, expired, or corrupted session information. - Ensure
+login and logout transitions do not reuse stale user data. - Ensure
+backend operations verify the user’s identity and permissions rather
+than trusting session-file contents alone.
+
+2.3 Account permissions - Review Adult and Child account permissions. -
+Verify that users can access only records they are authorized to
+access. - Review parent-child account relationships. - Define what
+happens to child accounts and their records when a parent account is
+deleted. - Review password storage and authentication protections.
+
+3.  FILE STORAGE AND APPLICATION PATHS
+
+-   Correct the paths used to store application files.
+-   Stop storing application data and support files on the Desktop.
+-   Establish a consistent application-data directory.
+-   Separate application installation files from user data.
+-   Identify which files are configuration, session, database, logs,
+    cache, or user-generated data.
+-   Verify that paths work in both the Python development environment
+    and the packaged executable.
+-   Verify file permissions and behavior on a clean Windows
+    installation.
+-   Ensure application updates do not overwrite or unexpectedly remove
+    user data.
+-   Define uninstall behavior so that user data is not deleted
+    unexpectedly.
+
+4.  SECURITY AND ENCRYPTION
+
+-   Review the security of files used internally by the application.
+-   Evaluate encryption for sensitive user data and the local database.
+-   Protect encryption keys separately from the encrypted data.
+-   Review the security of session and configuration files.
+-   Protect against unauthorized access to user records.
+-   Review sensitive information written to application logs.
+-   Define how encryption keys are created, stored, and recovered.
+-   Consider the consequences of a lost encryption key.
+-   Test backup and restoration procedures for encrypted data.
+
+Important security consideration: Hiding a database file or moving it to
+a less visible directory is not encryption and does not provide strong
+access protection. Encryption also does not replace authentication,
+authorization, backups, or key management.
+
+5.  DATABASE RELIABILITY AND PERFORMANCE
+
+-   Review database connection creation, reuse, transaction boundaries,
+    and closure.
+-   Investigate and resolve SQLite database-locking errors.
+-   Ensure that nested database operations use a consistent connection
+    and transaction where appropriate.
+-   Ensure that failed operations roll back correctly.
+-   Review commit and rollback behavior in the database error-handling
+    decorator.
+-   Review SQLite timeout and journal-mode configuration.
+-   Review foreign-key enforcement.
+-   Review UNIQUE constraints and indexes.
+-   Verify that ON CONFLICT clauses match actual PRIMARY KEY or UNIQUE
+    constraints.
+-   Verify that the application opens the intended database file in
+    every execution mode.
+-   Introduce database schema versioning and controlled migrations.
+-   Review query performance and add indexes where justified.
+-   Test database behavior after an application crash or interrupted
+    operation.
+-   Establish backup and restoration procedures.
+
+6.  FINANCIAL DATA CONSISTENCY
+
+-   Ensure that expense approval and balance updates remain consistent.
+-   Prevent the same expense from being processed more than once.
+-   Prevent duplicate balance deductions.
+-   Ensure that declined expenses do not affect the user’s balance.
+-   Define how edits to approved expenses affect balances and reports.
+-   Define how deleting an expense affects balances and reports.
+-   Define how refunds or reversed approvals are represented.
+-   Verify that displayed totals agree with the underlying expense
+    records.
+-   Ensure that chart and summary data are updated consistently after
+    financial changes.
+-   Consider an audit history for important financial operations.
+
+7.  EXPENSE STATUS AND TIME-BASED CLASSIFICATION
+
+7.1 Approval statuses - Simplify the approval statuses to Approved and
+Declined. - Review existing records and define how older statuses should
+be migrated. - Ensure that status changes update related financial data
+correctly.
+
+7.2 Time-based classification Consider classifying expenses separately
+by their scheduled date: - Past expense: the scheduled date is before
+the current date. - Present expense: the scheduled date is the current
+date. - Future expense: the scheduled date is after the current date.
+
+The time classification should remain separate from the approval status.
+For example, an expense can be Approved and still be classified as
+Future.
+
+7.3 Past expenses - Allow users to record an expense that they forgot to
+enter on its actual past date. - Ensure that reports use the expense
+date rather than merely the date on which the record was entered. -
+Define how late entries affect historical totals and balances.
+
+7.4 Future expenses - Define when a future expense becomes eligible for
+approval. - For example, an expense scheduled for January 25 may become
+eligible for approval on January 25 or later. - Re-evaluate how future
+expenses affect available balances and reports. - Keep automatic
+approval as a possible future feature, not an assumed behavior. - Define
+safeguards and user consent before implementing automatic approval.
+
+8.  EXPENSE FILTERING
+
+-   Implement expense filtering.
+-   Define the supported filter criteria, such as date range, approval
+    status, amount, and expense category.
+-   Ensure filters can be combined where appropriate.
+-   Ensure filtered results remain accurate.
+-   Review the performance of filtering on larger datasets.
+-   Define how filters interact with sorting, pagination, and report
+    generation.
+
+9.  APPLICATION DEPLOYMENT AND UPDATES
+
+-   Review PyInstaller packaging and the packaged application structure.
+-   Test installation on a clean Windows environment.
+-   Verify database and application paths in the packaged executable.
+-   Ensure required resources are included in the installation.
+-   Ensure user data is kept separate from replaceable application
+    files.
+-   Define a safe application update process.
+-   Ensure database migrations run safely during upgrades.
+-   Test uninstall behavior and data retention.
+
+10. TESTING AND QUALITY ASSURANCE
+
+-   Add or review automated database tests.
+-   Test login, logout, and session isolation.
+-   Test Adult and Child permissions.
+-   Test expense approval and decline operations.
+-   Test repeated approval attempts and duplicate processing.
+-   Test financial calculations and balance consistency.
+-   Test past, present, and future expense behavior.
+-   Test filtering and combined filter criteria.
+-   Test database locking and concurrent access scenarios.
+-   Test rollback behavior after failed operations.
+-   Test database backup and restoration.
+-   Test application behavior after interrupted operations.
+-   Test UI navigation for regressions.
+-   Test memory usage during repeated navigation.
+-   Test packaged builds on clean Windows environments.
+
+11. ADDITIONAL ARCHITECTURAL CONSIDERATIONS
+
+-   Keep database access, business logic, and UI responsibilities
+    clearly separated.
+-   Establish consistent error handling and logging.
+-   Avoid placing UI notifications or presentation responsibilities
+    inside low-level database query functions.
+-   Define clear ownership of cached data and rules for invalidating it.
+-   Document important database constraints and transaction boundaries.
+-   Keep a record of schema changes and migration history.
+-   Review whether each new dependency is necessary and provides
+    measurable value.
+
+12. SUGGESTED PRIORITY GROUPS
+
+CRITICAL RELIABILITY - Database locking and transaction management. -
+Financial consistency and duplicate-operation prevention. - Session
+isolation and account permissions. - Database backup and recovery. -
+Correct database paths and data protection.
+
+CORE APPLICATION IMPROVEMENTS - Logout and session recreation. - Expense
+status simplification. - Past, present, and future expense
+classification. - Expense filtering. - File-storage organization. -
+Encryption and key management.
+
+PERFORMANCE AND POLISH - Startup and interface loading speed. - UI
+smoothness. - Memory profiling and leak investigation. - Cache limits
+and invalidation. - Query and chart performance.
+
+RELEASE AND MAINTENANCE - Automated tests and regression testing. -
+Packaging and clean-install testing. - Database migrations. -
+Application update and uninstall behavior. - Technical documentation.
+
+13. OPEN DESIGN DECISIONS
+
+The following points require decisions before implementation: - Which
+exact expense date determines past, present, and future
+classification? - Can a future expense be recorded without affecting the
+current balance? - What happens if an approved expense is edited or
+deleted? - Should a past expense change historical balances or only
+historical reporting? - What should happen when an expense becomes
+eligible for approval? - What user action and permissions are required
+for automatic approval, if it is introduced? - Which application files
+contain sensitive information and therefore require encryption? - How
+will encryption keys be protected and recovered? - Which data must be
+included in backups, and how will backups be restored? - Which database
+migration process will be used for existing installations?
+
+FINAL NOTE
+
+The main objective is to make Expense Tracker reliable, secure,
+maintainable, and responsive. New functionality should not compromise
+existing financial records or account isolation. Critical data-integrity
+and recovery issues should be addressed before spending significant time
+on interface polish or optional features.
+
+This report is a consolidated issue and planning checklist. It does not
+imply that any listed issue has already been confirmed as a defect or
+that a particular implementation has been selected.
