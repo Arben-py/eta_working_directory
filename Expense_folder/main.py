@@ -22,6 +22,8 @@
 
 
 
+from email import message
+from tkinter import messagebox
 import Splash.splash as splash
 import Login.Expense_Tracker_Authentification_UI as login_ui
 import App_interfaces.Expense_Tracker_App as main_app
@@ -30,7 +32,9 @@ import tkinter as tk
 import os
 import sys
 from Utilities.ETA_helpers import resource_path
+from Utilities.constants import ERROR_ALREADY_EXISTS
 from Database import __init__db as database
+import ctypes
 
 
 base = os.path.dirname(os.path.dirname(sys.executable))
@@ -40,6 +44,22 @@ session_file = os.path.join(
     base_path,
     "Expense_Tracker_session_file.json"
 )
+
+#-Create Mutex object to track application instances 
+
+MUTEX_NAME = "Global\\ExpenseTracker_SingleInstance"
+
+kernel32 = ctypes.windll.kernel32
+
+mutex = kernel32.CreateMutexW(
+    None,
+    True,
+    MUTEX_NAME
+)
+
+
+
+
 
 class Window_Manager:
     def __init__(self) -> None:
@@ -54,8 +74,11 @@ class Window_Manager:
         self.managing_window.iconbitmap(default=resource_path("assets\\App_icon\\Expense_icon.ico"))
         self._backend_sys_ = None
 
-        self.open_splash_screen()
-        self.__init__backend()
+        self.instance = self.check_instance()
+        
+        if self.instance is False:
+            self.open_splash_screen()
+            self.__init__backend()
 
 
         self.managing_window.mainloop()
@@ -100,6 +123,20 @@ class Window_Manager:
         """
         main_app.get_startup_data(self.managing_window,self._backend_sys_,id)
 
-    
+    def check_instance(self) -> bool:
+        """
+        Function to check if there is another instance of this application
+        currently running.
+        """
+        if kernel32.GetLastError() == ERROR_ALREADY_EXISTS:
+
+            messagebox.showinfo("Expense Tracker","This application is already running.")
+
+            kernel32.CloseHandle(mutex)
+
+            raise SystemExit
+        
+        return False
+
        
 Window_Manager()

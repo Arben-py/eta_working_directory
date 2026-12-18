@@ -34,11 +34,15 @@ Name: "desktopicon"; \
     Description: "Create a desktop shortcut"; \
     GroupDescription: "Additional shortcuts:"; \
     Flags: unchecked
+    
+[Setup]
+DefaultDirName={autopf}\Expense Tracker
+PrivilegesRequired=admin
 
 [Files]
 Source: "{#SourceDir}\*"; \
     DestDir: "{app}"; \
-    Excludes: "App_Database.db"; \
+    Excludes: "Expense_Tracker.db"; \
     Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]

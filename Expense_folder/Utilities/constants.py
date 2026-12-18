@@ -57,6 +57,7 @@ INSUFFICIENT_BALANCE = 800
 
 VERSION = "1.2"
 APP_NAME = "Expense Tracker App."
+ERROR_ALREADY_EXISTS = 183
 
 
 #-------------- Windows API ----------------------#
