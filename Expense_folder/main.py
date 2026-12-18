@@ -22,7 +22,6 @@
 
 
 
-from email import message
 from tkinter import messagebox
 import Splash.splash as splash
 import Login.Expense_Tracker_Authentification_UI as login_ui
@@ -31,10 +30,11 @@ import App_interfaces.Expense_Tracker_App_Backend as backend
 import tkinter as tk
 import os
 import sys
-from Utilities.ETA_helpers import resource_path
+from Utilities.ETA_helpers import resource_path,safe_execute
 from Utilities.constants import ERROR_ALREADY_EXISTS
 from Database import __init__db as database
 import ctypes
+import time
 
 
 base = os.path.dirname(os.path.dirname(sys.executable))
@@ -58,9 +58,6 @@ mutex = kernel32.CreateMutexW(
 )
 
 
-
-
-
 class Window_Manager:
     def __init__(self) -> None:
         """
@@ -73,6 +70,10 @@ class Window_Manager:
         self.managing_window.title("Expense Tracker Application")
         self.managing_window.iconbitmap(default=resource_path("assets\\App_icon\\Expense_icon.ico"))
         self._backend_sys_ = None
+
+        # Interfaces 
+        self.login_interface = None
+        self.main_app_interface = None
 
         self.instance = self.check_instance()
         
@@ -88,7 +89,7 @@ class Window_Manager:
         Function to construct the instance of the backend class and database file.
         There is one backend system for this application.
         """
-        self._backend_sys_ = backend.ExpenseTrackerBackend()
+        self._backend_sys_ = backend.ExpenseTrackerBackend(self.logget_out)
         database.create_database()
 
 
@@ -109,11 +110,12 @@ class Window_Manager:
 
         """
         if not os.path.exists(resource_path("UserData\\Expense_Tracker_session_file.json")):
-            login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_)
+           self.login_interface = login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_)
         
         
-        if os.path.exists(resource_path("UserData\\Expense_Tracker_session_file.json")):
-            main_app.get_startup_data(self.managing_window,self._backend_sys_)
+        if os.path.exists(
+            resource_path("UserData\\Expense_Tracker_session_file.json")):
+            self.main_app_interface = main_app.get_startup_data(self.managing_window,self._backend_sys_)
 
         
     def login_finished(self,
@@ -122,6 +124,27 @@ class Window_Manager:
         Function to open main app after user has already created an account.
         """
         main_app.get_startup_data(self.managing_window,self._backend_sys_,id)
+
+    @safe_execute
+    def logget_out(self):
+        """
+        Function to open login interface after user has already logget out 
+        of their account.This is a test model
+        """
+        main_app.window.destroy()
+        
+        if self.login_interface:
+            #-Login interface = references the obj
+            #-interface window = references ctk obj of the window 
+            #-.deiconify() = makes the window appear in the screen
+            time.sleep(2)
+            self.login_interface.interface_window.deiconify()
+        else:
+            time.sleep(2)
+            self.login_interface = login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_)
+
+
+
 
     def check_instance(self) -> bool:
         """

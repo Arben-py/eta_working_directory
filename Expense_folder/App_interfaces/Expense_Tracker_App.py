@@ -45,14 +45,18 @@ __user_new_expense_draft_data__ = "draft.json"
 id_store = [1]
 user_id = id_store[0]
 
-def get_startup_data(window_manager:tkinter.Tk,backend:Backend,id:int = None):
+def get_startup_data(window_manager:tkinter.Tk,backend:Backend,id:int = None,):
     global username
+
+    import time
+
    
     response_code = backend.initialise_main_app(id)
 
     username = response_code[0]
 
     if USER_FOUND in response_code:
+        time.sleep(2)
         expense_tracker_main_window(backend,window_manager)
     
     elif response_code == USER_NOT_FOUND:
@@ -65,12 +69,12 @@ def expense_tracker_main_window(backend,master):
 
     #-Create main Window
     window = ctk.CTkToplevel(master)
-    #window.overrideredirect(True)
+    window.withdraw()
+
     window.state("zoomed")
+
     screen_width = window.winfo_screenwidth()
     screen_height = window.winfo_screenheight()
-
-    window.after(2000, lambda: window.state("zoomed"))
 
 
     #window.geometry(f"{screen_width}x{screen_height}-10-10")
@@ -81,13 +85,12 @@ def expense_tracker_main_window(backend,master):
     window.update()
 
    
-    
-
     #-Define responsive class
     w = Responsive(window)
     
     window.iconbitmap(resource_path("assets\\App_icon\\Expense_icon.ico"))
 
+    window.deiconify()
     #-Home button icon
     _normal_home_img = sidebar_icons_dict["Normal_home_icon"]
     _on_hover_home_img = sidebar_icons_dict["On_hover_home_icon"]
@@ -289,6 +292,7 @@ def expense_tracker_main_window(backend,master):
    
 def _destroy(master):
     master.destroy()
+    sys.exit()
     
 
 # Do not remove this line beacuse it holds very important code (i have backup anyway but....)

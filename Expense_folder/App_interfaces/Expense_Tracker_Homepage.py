@@ -472,7 +472,6 @@ class ExpenseTrackerHomepage:
         Gets proccessed data from the backend algorithm.
         """
         data = self.backend.get_re_user_data()
-        print(data)
 
         # Checks if the message code returns no data.
         if data == DATA_NOT_FOUND:

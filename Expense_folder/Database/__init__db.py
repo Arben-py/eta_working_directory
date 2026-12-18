@@ -41,7 +41,6 @@ def connect_database():
         
 
     db_path = os.path.join(base, "Expense_Tracker.db")
-    print(db_path)
 
     return sqlite3.connect(db_path)
 

@@ -32,11 +32,19 @@ class ExpenseTrackerBackend:
     """
     Backend module to manage data validation , data proccessing for the main app.
     """
-    def __init__(self,) -> None:
+    def __init__(self,_logout_callback_) -> None:
 
         # Defining class parameters...
         self.user_id = None
         self.session_file = resource_path("UserData\\Expense_Tracker_session_file.json")
+        self._logout_callback_ = _logout_callback_
+
+    def logout_user(self) -> None:
+        """
+        Function to log out user.
+        """
+        self._logout_callback_()
+
 
     def log_user_into_account(self,
         username:str,password:str,remember_me_var:bool) -> int|list:
@@ -494,7 +502,7 @@ class ExpenseTrackerBackend:
         user_expense_cost = _balance_amount_info["Expense amount"]
         user_expense_currency = _balance_amount_info["Currency of amount"]
 
-        if user_current_balance and user_balance_currency:
+        if isinstance(user_current_balance,(int,float)) and user_balance_currency:
 
             if user_expense_currency != user_balance_currency:
                 print("Currency does not match!")
@@ -550,7 +558,7 @@ class ExpenseTrackerBackend:
         if _converted_expense_cost > _current_balance:
             return INSUFFICIENT_BALANCE
         
-        #-If expense is 70% of current balance application requires action from user in order to procced.
+        #-If expense is 70% or greater of current balance application requires action from user in order to procced.
         elif _percentage_spendet > 70:
             confirm_action = callback(_percentage_spendet) # --> Callback function to show messagebox of the action required.
             if confirm_action:
@@ -558,6 +566,7 @@ class ExpenseTrackerBackend:
                 # Define new values 
                 status = "Approved"
                 _new_current_balance = _current_balance - _converted_expense_cost
+                print(_new_current_balance)
 
                 # Catch the new status timing for database record
                 status_date_change = date.today().strftime("%Y-%m-%d")

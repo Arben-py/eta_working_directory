@@ -1,6 +1,6 @@
 
 #define MyAppName "Expense Tracker"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.2.0"
 #define MyAppPublisher "Arben Bajrami"
 #define MyAppExeName "Expense Tracker.exe"
 #define SourceDir "Expense Tracker"
@@ -10,12 +10,12 @@ AppId={{A7F2C9D1-5B43-4E86-9A12-6D8F31B20547}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
+DefaultDirName={autopf}\Expense Tracker
+PrivilegesRequired=admin
 
-DefaultDirName={userdesktop}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 
 DisableProgramGroupPage=yes
-PrivilegesRequired=lowest
 
 OutputDir=.
 OutputBaseFilename=Expense_Tracker_Setup
@@ -35,9 +35,6 @@ Name: "desktopicon"; \
     GroupDescription: "Additional shortcuts:"; \
     Flags: unchecked
     
-[Setup]
-DefaultDirName={autopf}\Expense Tracker
-PrivilegesRequired=admin
 
 [Files]
 Source: "{#SourceDir}\*"; \

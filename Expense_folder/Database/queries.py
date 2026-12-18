@@ -253,7 +253,7 @@ def fetch_balance_amount_data(
 @error_manager
 def update_expense_in_database(
                                 connection,
-                                new_balance:float|None,
+                                new_balance:float,
                                 user_id:int,
                                 status:str,
                                 expense_id:int,
@@ -266,10 +266,11 @@ def update_expense_in_database(
     So if expense was approved this func updates the expense request record to set it
     as approved and calculates the financial data for user.
     """
+    
 
     cursor = connection.cursor()
     
-    if new_balance and user_id:
+    if isinstance(new_balance,(int,float)) and user_id:
         cursor.execute("UPDATE  financial_user_data SET current_balance = ? WHERE user_id = ?", (new_balance,user_id,))
    
     if status and expense_id and status_change_time and status_change_date:

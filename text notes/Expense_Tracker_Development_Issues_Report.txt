@@ -49,9 +49,7 @@ deleted. - Review password storage and authentication protections.
 3.  FILE STORAGE AND APPLICATION PATHS
 
 -   Correct the paths used to store application files.
--   Stop storing application data and support files on the Desktop.
 -   Establish a consistent application-data directory.
--   Separate application installation files from user data.
 -   Identify which files are configuration, session, database, logs,
     cache, or user-generated data.
 -   Verify that paths work in both the Python development environment

@@ -246,7 +246,7 @@ class ExpenseTrackerUserProfile:
             font=("Garamond",self.scaler.scale_font(25)),
             height=self.scaler.scale_h(35),
             anchor='w',
-            command=lambda :feature_not_implemented()
+            command=lambda:self.backend.logout_user()
 
         )
         log_out_button.pack(fill="x",padx=self.scaler.scale_padx(15),pady=(self.scaler.scale_pady(17),0))

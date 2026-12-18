@@ -523,7 +523,7 @@ self,main_window,header_master,expense_info_master,right_side_master,button_mast
         """
         Function to send a approve request to the backend code
         """
-        def __callback__(percentage:int) -> bool:
+        def __callback__(percentage:float) -> bool:
             action = messagebox.askyesno(
                 "Warning!",f"This expense spends {percentage:.2f}% of your balance! \nDo you want to Approve expense?"
                                          ,parent=messagebox_master.container)

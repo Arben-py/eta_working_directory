@@ -51,7 +51,7 @@ class ExpenseTrackerLogin:
             self.signet_hashed_password = None
             self.signet_remeber_user = None
             self.adult_role_selected = None 
-            self.child_rolse_selected = None
+            self.child_role_selected = None
             
 
             self.initialise_main_window()
