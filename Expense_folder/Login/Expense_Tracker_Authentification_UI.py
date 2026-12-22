@@ -860,12 +860,12 @@ class ExpenseTrackerLogin:
 
             if isinstance(response,dict):
                   if response["Response Code"] == LOGIN_SUCCESS:
-                        self.interface_window.destroy()
+                        self.interface_window.withdraw()
                         self.__callback__(response["User ID"])
                   
 
             if response == LOGIN_SUCCESS:
-                  self.interface_window.destroy()
+                  self.interface_window.withdraw()
                   self.__callback__()                  
 
             if response == INCORRECT_DATA:
@@ -1037,8 +1037,6 @@ class ExpenseTrackerLogin:
                               return
                         
                         remember_bool = remember_me.get()
-                        print(remember_bool)
-
 
                         response = self.backend_sys.sign_user_into_account(
                                                                         income=income,
@@ -1058,7 +1056,7 @@ class ExpenseTrackerLogin:
 
                         if isinstance(response,dict):
                               if response["Response code"] == SIGN_UP_SUCCESS:
-                                    self.interface_window.destroy()
+                                    self.interface_window.withdraw()
                                     self.__callback__(response["User ID"])
 
                         if response["Response code"] == INVALID_DATA_FORMAT:

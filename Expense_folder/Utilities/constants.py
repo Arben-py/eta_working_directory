@@ -8,6 +8,7 @@
 
 USER_FOUND = 100
 USER_NOT_FOUND = 101 
+SESSION_DAYS = 30
 
 #-------------- Login / Signup constants --------------#
 

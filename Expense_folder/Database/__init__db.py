@@ -187,6 +187,12 @@ def create_database():
             REFERENCES user_authentication(user_id)
             ON DELETE CASCADE
     );
+                         
+    CREATE TABLE IF NOT EXISTS sessions (
+        token_hash TEXT PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        expires_at TEXT NOT NULL
+    );
 """)
     conn.commit()
     conn.close()
@@ -209,6 +215,7 @@ def _init_db():
                     """)
 
     conn.close()
+    
 @error_manager
 def check_unique_constraints(connection, table_name):
 

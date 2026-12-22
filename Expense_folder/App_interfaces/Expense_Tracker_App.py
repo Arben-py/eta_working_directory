@@ -19,7 +19,7 @@ import customtkinter as ctk
 import tkinter
 from __widgets__._tooltip_ import CTkToolTip
 import sys
-from Utilities.icons import sidebar_icons_dict
+from Utilities.icons import main_app_icons,sidebar_icons_dict
 from Utilities.responsive import Responsive
 from Utilities.ETA_helpers import *
 from Utilities.constants import USER_FOUND,USER_NOT_FOUND
@@ -42,8 +42,6 @@ session_file = os.path.join(
 
 __user_new_expense_draft_data__ = "draft.json"
 
-id_store = [1]
-user_id = id_store[0]
 
 def get_startup_data(window_manager:tkinter.Tk,backend:Backend,id:int = None,):
     global username
@@ -57,6 +55,7 @@ def get_startup_data(window_manager:tkinter.Tk,backend:Backend,id:int = None,):
 
     if USER_FOUND in response_code:
         time.sleep(2)
+        main_app_icons()
         expense_tracker_main_window(backend,window_manager)
     
     elif response_code == USER_NOT_FOUND:
@@ -65,7 +64,7 @@ def get_startup_data(window_manager:tkinter.Tk,backend:Backend,id:int = None,):
 
 
 def expense_tracker_main_window(backend,master):
-    global parent_frame ,User_profile,Homepage,Expense_history,Approvals,current_page, sidebar_header,main_frame_width,window,home_button,expenses_button,approvals_button,trips_button,support_button,settings_button,icon_cache_ ,w
+    global parent_frame ,User_profile,Homepage,Expense_history,Approvals,current_page, sidebar_header,main_frame_width,window,home_button,expenses_button,approvals_button,trips_button,support_button,settings_button,w
 
     #-Create main Window
     window = ctk.CTkToplevel(master)

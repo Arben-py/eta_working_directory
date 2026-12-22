@@ -27,6 +27,7 @@ import Splash.splash as splash
 import Login.Expense_Tracker_Authentification_UI as login_ui
 import App_interfaces.Expense_Tracker_App as main_app
 import App_interfaces.Expense_Tracker_App_Backend as backend
+from Utilities.icons import clear_dictionaries
 import tkinter as tk
 import os
 import sys
@@ -78,8 +79,8 @@ class Window_Manager:
         self.instance = self.check_instance()
         
         if self.instance is False:
-            self.open_splash_screen()
             self.__init__backend()
+            self.open_splash_screen()
 
 
         self.managing_window.mainloop()
@@ -109,13 +110,14 @@ class Window_Manager:
         -Expense Tracker Application...
 
         """
-        if not os.path.exists(resource_path("UserData\\Expense_Tracker_session_file.json")):
+        session = self._backend_sys_.restore_user_session()
+
+        if not session:
            self.login_interface = login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_)
         
         
-        if os.path.exists(
-            resource_path("UserData\\Expense_Tracker_session_file.json")):
-            self.main_app_interface = main_app.get_startup_data(self.managing_window,self._backend_sys_)
+        if session:
+            self.main_app_interface = main_app.get_startup_data(self.managing_window,self._backend_sys_,session)
 
         
     def login_finished(self,
@@ -132,6 +134,7 @@ class Window_Manager:
         of their account.This is a test model
         """
         main_app.window.destroy()
+        clear_dictionaries()
         
         if self.login_interface:
             #-Login interface = references the obj
@@ -142,8 +145,6 @@ class Window_Manager:
         else:
             time.sleep(2)
             self.login_interface = login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_)
-
-
 
 
     def check_instance(self) -> bool:

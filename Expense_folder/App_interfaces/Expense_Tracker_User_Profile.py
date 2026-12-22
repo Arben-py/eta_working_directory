@@ -246,7 +246,7 @@ class ExpenseTrackerUserProfile:
             font=("Garamond",self.scaler.scale_font(25)),
             height=self.scaler.scale_h(35),
             anchor='w',
-            command=lambda:self.backend.logout_user()
+            command=lambda:self.ask_logout()
 
         )
         log_out_button.pack(fill="x",padx=self.scaler.scale_padx(15),pady=(self.scaler.scale_pady(17),0))
@@ -459,3 +459,12 @@ class ExpenseTrackerUserProfile:
 
 
 
+    def ask_logout(self):
+        """
+        Function to raise message box to as user if they want to 
+        log out of the application
+        """
+        response = messagebox.askyesno("Logout","Are you sure you want to log out of the application?")
+        
+        if response:
+            self.backend.logout_user()

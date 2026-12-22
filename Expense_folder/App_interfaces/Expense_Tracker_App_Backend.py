@@ -3,8 +3,11 @@
 
 import json
 import os
+import token
+from turtle import st
+from urllib import response
 from Utilities.constants import *
-from datetime import datetime
+from datetime import datetime,timedelta, timezone
 from typing import Union
 from Utilities.notifications import Send_Notification
 from datetime import date
@@ -17,6 +20,10 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import requests
 import smtplib
+import secrets 
+import keyring 
+import hashlib
+
 
 
 #- Notice!
@@ -36,7 +43,7 @@ class ExpenseTrackerBackend:
 
         # Defining class parameters...
         self.user_id = None
-        self.session_file = resource_path("UserData\\Expense_Tracker_session_file.json")
+        #self.session_file = resource_path("UserData\\Expense_Tracker_session_file.json")
         self._logout_callback_ = _logout_callback_
 
     def logout_user(self) -> None:
@@ -44,6 +51,7 @@ class ExpenseTrackerBackend:
         Function to log out user.
         """
         self._logout_callback_()
+        self.end_user_session()
 
 
     def log_user_into_account(self,
@@ -68,7 +76,8 @@ class ExpenseTrackerBackend:
                 if self.check_password(password.encode('utf-8'), stored_hashed_password): 
                     queries.update_login_time(username)
                     if remember_me_var is True:
-                        self.create_session_file(data["User ID"])
+                        self.user_id = data["User ID"]
+                        self.create_user_session()
                         
                     
                     else:
@@ -93,27 +102,67 @@ class ExpenseTrackerBackend:
         """
         return bcrypt.checkpw(password, hashed_password)
     
-    def create_session_file(self,user_id:int) -> None:
+    def restore_user_session(self):
+        """
+        Function to restore the existing user session if there is any.
+        """
+        token = keyring.get_password(APP_NAME, "session_token")
+        if not token:
+            return None
+        
+        hashed_token = self.__hash_session_token__(token)
+        row = queries.fetch_user_session(hashed_token)
+
+        if not row:
+            return None
+        
+        # [ user_id , expires -> iso format saved as str ]
+        user_id, expires_at = row
+
+        if datetime.fromisoformat(expires_at) < datetime.now(timezone.utc):
+            self.end_user_session()
+            return None
+        return user_id
+
+    def create_user_session(self) -> None:
         """
         Function to create a session file for user accounts.
         """
+        token = secrets.token_urlsafe(32)
+        expires = datetime.now(timezone.utc) + timedelta(days=SESSION_DAYS)
         
-        date_ = date.today()
-        current_time = time.strftime("%H:%M:%S")
-        current_date = f"{date_}" 
+        #-Prepare data before updating the database.
+        _expires = expires.isoformat()
+        hashed_token = self.__hash_session_token__(token)
 
-        last_loget_in_time = current_time
-        last_loget_in_date = current_date 
+        print(self.user_id)
+        response_bool = queries.update_user_session(self.user_id,_expires,hashed_token)
 
-            
-        session_data = {
-                "User ID":user_id,
-                "App ID":VERSION,
-                "Last logget in time":last_loget_in_time,
-                "Last logget in date":last_loget_in_date,
-            }
-        with open(resource_path("UserData\\Expense_Tracker_session_file.json"),'w') as file:
-            json.dump(session_data,file,indent=4)
+        if response_bool:
+            keyring.set_password(APP_NAME, "session_token", token)
+
+    def end_user_session(self):
+        """
+        Function to delete user session on log out.
+        """
+
+        token = keyring.get_password(APP_NAME, "session_token")
+        if token:
+
+            response_bool = queries.update_user_session(self.user_id,None,None)
+            if response_bool is False:
+
+                try:
+                    keyring.delete_password(APP_NAME, "session_token")
+                except keyring.errors.PasswordDeleteError:
+                    pass
+
+    
+    def __hash_session_token__(self,token:str) -> str:
+        """
+        Function to hash session token before storing into database.
+        """
+        return hashlib.sha256(token.encode()).hexdigest()
 
     def sign_user_into_account(
                     self,
@@ -155,17 +204,17 @@ class ExpenseTrackerBackend:
                                         currency_of_balance=balance_currency,
                                         role=role,
                                         )
-            user_id = queries.fetch_user_id(username)
+            self.user_id = queries.fetch_user_id(username)
 
-            if response is True and isinstance(user_id,int):
+            if response is True and isinstance(self.user_id,int):
                 if remember_bool is True:
-                    self.create_session_file(user_id)
+                    self.create_user_session()
 
                 Send_Notification(SIGN_UP_SUCCESS)
             
             
             data = {
-                "User ID":user_id,
+                "User ID":self.user_id,
                 "Response code":SIGN_UP_SUCCESS
             }
 
@@ -217,7 +266,6 @@ class ExpenseTrackerBackend:
         """
         data = None # query function 
         return data
-
 
     def get_recovery_email(self,username) -> str:
         """
@@ -279,18 +327,12 @@ class ExpenseTrackerBackend:
         the other interfaces.In case there is a session saved from a specific user
         the app uses the session data to log the user diretly into their account.
         """
-
+        #-Checks if the parameterd user id is a int or None
         if isinstance(_user_id_,int):
             self.user_id = _user_id_
-        else:
 
-            if os.path.exists(self.session_file):
-                with open(self.session_file,'r') as file:
-                    data = json.load(file)  
-
-                self.user_id = data["User ID"]
-
-
+            
+        #-Checks if the class argument user_id is a int or None
         if isinstance(self.user_id,int):
             username = queries.fetch_username(self.user_id)
         

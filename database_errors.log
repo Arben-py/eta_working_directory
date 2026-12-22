@@ -1,0 +1,5 @@
+2026-12-22 09:19:24,010 - ERROR - [wrapper] - Integrity Error: NOT NULL constraint failed: sessions.user_id
+2026-12-22 09:22:50,845 - ERROR - [wrapper] - Integrity Error: UNIQUE constraint failed: user_authentication.email
+2026-12-22 09:23:56,502 - ERROR - [wrapper] - Integrity Error: NOT NULL constraint failed: sessions.user_id
+2026-12-22 09:27:00,502 - ERROR - [wrapper] - Unhandled exception in update_user_session : update_user_session() missing 2 required positional arguments: 'expires' and 'token'
+2026-12-22 09:44:30,425 - ERROR - [wrapper] - Integrity Error: NOT NULL constraint failed: sessions.user_id

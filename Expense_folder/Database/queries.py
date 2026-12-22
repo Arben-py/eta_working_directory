@@ -96,8 +96,41 @@ def fetch_user_id(connection,username:str) -> int:
         cursor.execute("INSERT OR IGNORE INTO weekly_stats (user_id) VALUES (?)",(fetched_id,))
     
         return fetched_id
+@error_manager 
+def update_user_session(connection,user_id:int,expires:str|None,token:str|None) -> bool:
+    """
+    Function to update user session table.
+    Deletes the old record and inserts the new one
+    """    
     
-   
+    cursor = connection.cursor()
+    cursor.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+
+    if expires is not None and token is not None:
+        cursor.execute(
+            "INSERT INTO sessions VALUES (?, ?, ?)",
+            (token,user_id,expires)
+        )
+        return True
+    return False
+
+@error_manager
+def fetch_user_session(connection,token:str) -> list:
+    """
+    Function to fetch existing user session
+    """
+    cursor = connection.cursor()
+    data = cursor.execute(
+            "SELECT user_id, expires_at FROM sessions WHERE token_hash = ?",
+            (token,),
+        ).fetchone()
+
+    # [ user_id , expires -> iso format saved as str ]
+    data = list(data)
+
+    return data    
+
+
 
 @error_manager
 def account_email(connection,username:str) -> str: 
