@@ -8,13 +8,12 @@ from Utilities.ETA_helpers import focus_out_treeview,adjust_column_width_treevie
 from tkinter import ttk
 import threading
 from App_interfaces.Expense_Tracker_New_Expense import ExpenseTrackerNewExpense
-from Utilities.icons import pending_tasks_icons_dict
 
 class ExpenseTrackerHomepage:
     """
     Class to create and manage the Homepage interface
     """
-    def __init__(self,parent_window,parent_frame,scaler,backend) -> None:
+    def __init__(self,parent_window,parent_frame,scaler,backend,icon_manager) -> None:
         
         # Defining the class parameters...
         self.parent_window = parent_window 
@@ -24,6 +23,10 @@ class ExpenseTrackerHomepage:
         self.scaler = scaler
         self.backend = backend
         self._style_ = ttk.Style()
+        
+        # Defines a instance of icon manager.
+        self.icon_manager = icon_manager
+
 
         # Creates an instance of the New expense interface. 
         self.new_expense_interface = ExpenseTrackerNewExpense(
@@ -33,10 +36,11 @@ class ExpenseTrackerHomepage:
             self.backend,
             self.current_interface,
             self,
-            self._style_
-
+            self._style_,
+            self.icon_manager
         )
 
+      
 
     def initialise_homepage(self):
         """
@@ -47,7 +51,7 @@ class ExpenseTrackerHomepage:
         self.parent_frame.configure(fg_color="#F0EAD6")
 
         self.__internal_homepage_counter__ += 1
-
+        
         for widgets in self.parent_frame.winfo_children():
             widgets.pack_forget()
         self.parent_frame.update_idletasks()
@@ -375,18 +379,18 @@ class ExpenseTrackerHomepage:
                 # Cache used for intializing and storing the images used in the labels.
                 
                 # Pending label icon
-                _pending_icon = pending_tasks_icons_dict["Pending"]
+                _pending_icon = self.icon_manager.get_image("Main App","Pending") 
                 _pending_icon.configure(size=(self.scaler.scale_w(27),self.scaler.scale_h(27)))
                 
                 # Unreported label icon.
-                _unreported_icon = pending_tasks_icons_dict["Unreported"]
+                _unreported_icon = self.icon_manager.get_image("Main App","Unreported")
                 _unreported_icon.configure(size=(self.scaler.scale_w(26),self.scaler.scale_h(26)))
 
                 # Declined label icon
-                _declined_icon = pending_tasks_icons_dict["Declined"]
+                _declined_icon = self.icon_manager.get_image("Main App","Declined")
                 _declined_icon.configure(size=(self.scaler.scale_w(25),self.scaler.scale_h(25)))
 
-                _hidden_icon = pending_tasks_icons_dict["Hidden"]
+                _hidden_icon = self.icon_manager.get_image("Main App","Hidden")
                 _hidden_icon.configure(size=(self.scaler.scale_w(27),self.scaler.scale_h(27)))
 
                 pending_task_label = ctk.CTkLabel(

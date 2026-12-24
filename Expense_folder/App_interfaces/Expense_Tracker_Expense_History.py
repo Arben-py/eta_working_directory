@@ -8,7 +8,6 @@ from tkinter import ttk
 from Utilities.ETA_helpers import *
 from App_interfaces.Expense_Tracker_New_Expense import ExpenseTrackerNewExpense
 from __widgets__._overlaydialog_ import OverlayDialog 
-from Utilities.icons import expenses_approvals_icons_dict
 
 
 
@@ -16,7 +15,7 @@ class ExpenseTrackerHistory:
     """
     Class to create and manage the Expense History interface
     """
-    def __init__(self,parent_window,parent_frame,scaler,backend) -> None:
+    def __init__(self,parent_window,parent_frame,scaler,backend,icon_manager) -> None:
         
         # Defining the class parameters...
         self.parent_window = parent_window 
@@ -26,6 +25,9 @@ class ExpenseTrackerHistory:
         self._style_ = None 
         self.current_interface = "Expense History"
 
+        # Defines an instance of icon manager
+        self.icon_manager = icon_manager
+
         # Creates an instance of the New expense interface. 
         self.new_expense_interface = ExpenseTrackerNewExpense(
             self.parent_window,
@@ -34,7 +36,8 @@ class ExpenseTrackerHistory:
             self.backend,
             self.current_interface,
             self,
-            self._style_
+            self._style_,
+            self.icon_manager
 
         )
 
@@ -61,10 +64,10 @@ class ExpenseTrackerHistory:
         this function for all the interface.
         """
         # defining icons
-        _normal_view_details_icon = expenses_approvals_icons_dict["Normal_view_details_icon"]
+        _normal_view_details_icon = self.icon_manager.get_image("Main App","Normal_view_details_icon") 
         _normal_view_details_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
-        _on_hover_view_details_icon = expenses_approvals_icons_dict["On_hover_view_details_icon"]
+        _on_hover_view_details_icon = self.icon_manager.get_image("Main App","On_hover_view_details_icon") 
         _on_hover_view_details_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
 
@@ -271,10 +274,10 @@ class ExpenseTrackerHistory:
         Function to load all the children of the dialog window.
         """
 
-        _normal_leave_icon = expenses_approvals_icons_dict["Normal_leave_icon"]
+        _normal_leave_icon = self.icon_manager.get_image("Main App","Normal_leave_icon") 
         _normal_leave_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
-        _on_hover_leave_icon = expenses_approvals_icons_dict["On_hover_leave_icon"]
+        _on_hover_leave_icon = self.icon_manager.get_image("Main App","On_hover_leave_icon") 
         _on_hover_leave_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
     #-Header Section
@@ -407,16 +410,16 @@ class ExpenseTrackerHistory:
         Each status carriers its own theme.
         """
         # Define icons
-        _approved_icon = expenses_approvals_icons_dict["Approved_expense"]
+        _approved_icon = self.icon_manager.get_image("Main App","Approved_expense" ) 
         _approved_icon.configure(size=(self.scaler.scale_w(22),self.scaler.scale_h(22)))
 
-        _pending_icon = expenses_approvals_icons_dict["Pending_expense"]
+        _pending_icon = self.icon_manager.get_image("Main App","Pending_expense" ) 
         _pending_icon.configure(size=(self.scaler.scale_w(22),self.scaler.scale_h(22)))
 
-        _declined_icon = expenses_approvals_icons_dict["Declined_expense"]
+        _declined_icon = self.icon_manager.get_image("Main App","Declined_expense" ) 
         _declined_icon.configure(size=(self.scaler.scale_w(22),self.scaler.scale_h(22)))
 
-        _hidden_icon = expenses_approvals_icons_dict["Hidden_expense"]
+        _hidden_icon = self.icon_manager.get_image("Main App","Hidden_expense" ) 
         _hidden_icon.configure(size=(self.scaler.scale_w(22),self.scaler.scale_h(22)))
 
         #--

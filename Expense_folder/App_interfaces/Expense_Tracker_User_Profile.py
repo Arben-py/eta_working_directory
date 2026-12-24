@@ -3,7 +3,6 @@
 
 import customtkinter as ctk 
 from Utilities.ETA_helpers import *
-from Utilities.icons import profile_icons_dict
 
 ctk.deactivate_automatic_dpi_awareness = True
 
@@ -11,7 +10,7 @@ class ExpenseTrackerUserProfile:
     """
     Class to create and manage User Profile interface. 
     """
-    def __init__(self,parent_window,parent_frame,scaler,backend) -> None:
+    def __init__(self,parent_window,parent_frame,scaler,backend,icon_manager) -> None:
 
         #-Define class attributes. 
         self.parent_window = parent_window 
@@ -19,6 +18,9 @@ class ExpenseTrackerUserProfile:
         self.scaler = scaler 
         self.backend = backend 
         self.current_interface = "Profile"
+
+        # Defines an instance of icon manager
+        self.icon_manager = icon_manager
 
     def initialise_user_profile(self):
         """
@@ -137,16 +139,16 @@ class ExpenseTrackerUserProfile:
         Function to laod all children of user profile.
         """
 
-        _normal_exit_icon = profile_icons_dict["Normal_exit_icon"]
+        _normal_exit_icon = self.icon_manager.get_image("Main App","Normal_exit_icon") 
         _normal_exit_icon.configure(size=(self.scaler.scale_w(60),self.scaler.scale_h(60)))
 
-        _on_hover_exit_icon = profile_icons_dict["On_hover_exit_icon"]
+        _on_hover_exit_icon = self.icon_manager.get_image("Main App","On_hover_exit_icon") 
         _on_hover_exit_icon.configure(size=(self.scaler.scale_w(60),self.scaler.scale_h(60)))
 
-        _default_profile_interface_viewer = profile_icons_dict["Default_profile_pic"]
+        _default_profile_interface_viewer = self.icon_manager.get_image("Main App","Default_profile_pic") 
         _default_profile_interface_viewer.configure(size=(self.scaler.scale_w(100),self.scaler.scale_h(100)))
 
-        _default_profile_control_panel = profile_icons_dict["Default_profile_pic"]
+        _default_profile_control_panel = self.icon_manager.get_image("Main App","Default_profile_pic")
         _default_profile_control_panel.configure(size=(self.scaler.scale_w(65),self.scaler.scale_h(65)))
 
         #    Structure of dict = {

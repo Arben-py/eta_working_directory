@@ -27,7 +27,7 @@ import Splash.splash as splash
 import Login.Expense_Tracker_Authentification_UI as login_ui
 import App_interfaces.Expense_Tracker_App as main_app
 import App_interfaces.Expense_Tracker_App_Backend as backend
-from Utilities.icons import clear_dictionaries
+from Utilities.icons import IconManager
 import tkinter as tk
 import os
 import sys
@@ -76,6 +76,10 @@ class Window_Manager:
         self.login_interface = None
         self.main_app_interface = None
 
+        # Icon manager
+        self.icon_manager = IconManager()
+
+        # App instance
         self.instance = self.check_instance()
         
         if self.instance is False:
@@ -101,7 +105,7 @@ class Window_Manager:
         If there is a session file existing the user will access the main app.
         If not the log in system will pop up.
         """
-        splash.splash_screen_window(self.splash_finished,self.managing_window)
+        splash.splash_screen_window(self.splash_finished,self.managing_window,self.icon_manager)
     
     def splash_finished(self):
         """
@@ -111,21 +115,22 @@ class Window_Manager:
 
         """
         session = self._backend_sys_.restore_user_session()
-
+    
         if not session:
-           self.login_interface = login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_)
+           self.login_interface = login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_,self.icon_manager)
         
         
         if session:
-            self.main_app_interface = main_app.get_startup_data(self.managing_window,self._backend_sys_,session)
-
+            time.sleep(2)
+            self.main_app_interface = main_app.get_startup_data(self.managing_window,self._backend_sys_,self.icon_manager,session)
+    
         
     def login_finished(self,
                        id=int|None):
         """
         Function to open main app after user has already created an account.
         """
-        main_app.get_startup_data(self.managing_window,self._backend_sys_,id)
+        main_app.get_startup_data(self.managing_window,self._backend_sys_,self.icon_manager,id)
 
     @safe_execute
     def logget_out(self):
@@ -133,8 +138,9 @@ class Window_Manager:
         Function to open login interface after user has already logget out 
         of their account.This is a test model
         """
+        
         main_app.window.destroy()
-        clear_dictionaries()
+        self.icon_manager.clear_all()
         
         if self.login_interface:
             #-Login interface = references the obj
@@ -144,8 +150,8 @@ class Window_Manager:
             self.login_interface.interface_window.deiconify()
         else:
             time.sleep(2)
-            self.login_interface = login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_)
-
+            self.login_interface = login_ui.ExpenseTrackerLogin(self.managing_window,self.login_finished,self._backend_sys_,self.icon_manager)
+        
 
     def check_instance(self) -> bool:
         """

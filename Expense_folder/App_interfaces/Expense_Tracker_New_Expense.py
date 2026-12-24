@@ -10,7 +10,6 @@ import time
 from tkinter import messagebox
 from Utilities.constants import  EXPENSE_REQUESTED_SUCCESFULLY , HIDDEN_EXPENSE_REQUESTED_SUCCESFULLY
 from tkinter import ttk
-from Utilities.icons import new_expense_icons_dict 
 
 """
 There is still an update to be done here about the `save draft ` command.
@@ -24,7 +23,7 @@ class ExpenseTrackerNewExpense:
     """
     class to create and manage New Expense interface. 
     """
-    def __init__(self,parent_window,parent_frame,scaler,backend,previous_interface,called_from_object,_ttk_style) -> None:
+    def __init__(self,parent_window,parent_frame,scaler,backend,previous_interface,called_from_object,_ttk_style,icon_manager) -> None:
 
         # Defining class parameters...
         self.parent_window = parent_window 
@@ -37,6 +36,8 @@ class ExpenseTrackerNewExpense:
         self.checkbox_yes_var = ctk.IntVar()
         self.checkbox_no_var = ctk.IntVar()
         self._ttk_style = _ttk_style
+
+        self.icon_manager = icon_manager
 
         # In some cases depending from wich object it is being called
         # i have to check if this data is None so i can create a new class 
@@ -138,10 +139,10 @@ class ExpenseTrackerNewExpense:
         """
 
         # Creates and caches the icons of the exit button.
-        _normal_exit_icon = new_expense_icons_dict["Normal_exit_icon"]
+        _normal_exit_icon = self.icon_manager.get_image("Main App","Normal_exit_icon") 
         _normal_exit_icon.configure(size=(self.scaler.scale_w(50),self.scaler.scale_h(50)))
 
-        _on_hover_exit_icon = new_expense_icons_dict["On_hover_exit_icon"]
+        _on_hover_exit_icon = self.icon_manager.get_image("Main App","On_hover_exit_icon")
         _on_hover_exit_icon.configure(size=(self.scaler.scale_w(50),self.scaler.scale_h(50)))
 
 

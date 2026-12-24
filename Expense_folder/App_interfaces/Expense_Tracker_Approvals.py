@@ -9,13 +9,12 @@ from Utilities.ETA_helpers import  *
 from __widgets__._overlaydialog_ import OverlayDialog 
 from __widgets__._dropdown_button_widget_ import DropdownButton
 from Utilities.constants import INSUFFICIENT_BALANCE , EXPENSE_APPROVED_SUCCESSFULLY , EXPENSE_DECLINED_SUCCESSFULLY
-from Utilities.icons import expenses_approvals_icons_dict
 
 class ExpenseTrackerApprovals:
     """
     Class to create and manage the Approvals interface
     """
-    def __init__(self,parent_window,parent_frame,scaler,backend) -> None:
+    def __init__(self,parent_window,parent_frame,scaler,backend,icon_manager) -> None:
         
         # Defining class parameters...
         self.parent_window = parent_window 
@@ -29,6 +28,9 @@ class ExpenseTrackerApprovals:
         self.row_selected = None
         self.treeview = None
         self.dialog_window = None
+
+        # Defines an instance of icon manager 
+        self.icon_manager = icon_manager
 
 
     def initialise_approvals(self):
@@ -54,16 +56,16 @@ class ExpenseTrackerApprovals:
         """
 
         # define icons
-        _normal_view_details_icon = expenses_approvals_icons_dict["Normal_view_details_icon"]
+        _normal_view_details_icon = self.icon_manager.get_image("Main App","Normal_view_details_icon") 
         _normal_view_details_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
-        _on_hover_view_details_icon = expenses_approvals_icons_dict["On_hover_view_details_icon"]
+        _on_hover_view_details_icon = self.icon_manager.get_image("Main App","On_hover_view_details_icon") 
         _on_hover_view_details_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
-        _normal_filter_icon =  expenses_approvals_icons_dict["Normal_filter_icon"]
+        _normal_filter_icon =  self.icon_manager.get_image("Main App","Normal_filter_icon") 
         _normal_filter_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
-        _on_hover_filter_icon = expenses_approvals_icons_dict["On_hover_filter_icon"]
+        _on_hover_filter_icon = self.icon_manager.get_image("Main App","On_hover_filter_icon") 
         _on_hover_filter_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
         #-Premature instance of the treeview widget used for button commands...
@@ -283,10 +285,10 @@ self,main_window,header_master,expense_info_master,right_side_master,button_mast
         """
         Function to load all the children of the dialog window.
         """
-        _normal_leave_icon = expenses_approvals_icons_dict["Normal_leave_icon"]
+        _normal_leave_icon = self.icon_manager.get_image("Main App","Normal_leave_icon") 
         _normal_leave_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
-        _on_hover_leave_icon = expenses_approvals_icons_dict["On_hover_leave_icon"]
+        _on_hover_leave_icon = self.icon_manager.get_image("Main App","On_hover_leave_icon") 
         _on_hover_leave_icon.configure(size=(self.scaler.scale_w(40),self.scaler.scale_h(40)))
 
     # Header section 
@@ -488,16 +490,16 @@ self,main_window,header_master,expense_info_master,right_side_master,button_mast
         Each status carriers its own theme.
         """
 
-        _approved_icon = expenses_approvals_icons_dict["Approved_expense"]
+        _approved_icon = self.icon_manager.get_image("Main App","Approved_expense" ) 
         _approved_icon.configure(size=(self.scaler.scale_w(22),self.scaler.scale_h(22)))
 
-        _pending_icon = expenses_approvals_icons_dict["Pending_expense"]
+        _pending_icon = self.icon_manager.get_image("Main App","Pending_expense" ) 
         _pending_icon.configure(size=(self.scaler.scale_w(22),self.scaler.scale_h(22)))
 
-        _declined_icon = expenses_approvals_icons_dict["Declined_expense"]
+        _declined_icon = self.icon_manager.get_image("Main App","Declined_expense" ) 
         _declined_icon.configure(size=(self.scaler.scale_w(22),self.scaler.scale_h(22)))
 
-        _hidden_icon = expenses_approvals_icons_dict["Hidden_expense"]
+        _hidden_icon = self.icon_manager.get_image("Main App","Hidden_expense" ) 
         _hidden_icon.configure(size=(self.scaler.scale_w(22),self.scaler.scale_h(22)))
         
         if expense_status == "Pending":

@@ -28,18 +28,6 @@ actually improves performance before adding dependencies.
 
 2.  AUTHENTICATION AND SESSION MANAGEMENT
 
-2.1 Logout - Add a logout feature. - Ensure the current user’s session
-is ended correctly. - Ensure user-specific data is cleared from the
-active interface and in-memory state. - Prevent the previous user’s
-information from remaining visible after logout.
-
-2.2 Per-user sessions - Recreate and review the session logic for each
-user. - Ensure a session belongs to the authenticated user. - Handle
-missing, invalid, expired, or corrupted session information. - Ensure
-login and logout transitions do not reuse stale user data. - Ensure
-backend operations verify the user’s identity and permissions rather
-than trusting session-file contents alone.
-
 2.3 Account permissions - Review Adult and Child account permissions. -
 Verify that users can access only records they are authorized to
 access. - Review parent-child account relationships. - Define what
@@ -48,12 +36,9 @@ deleted. - Review password storage and authentication protections.
 
 3.  FILE STORAGE AND APPLICATION PATHS
 
--   Correct the paths used to store application files.
 -   Establish a consistent application-data directory.
 -   Identify which files are configuration, session, database, logs,
     cache, or user-generated data.
--   Verify that paths work in both the Python development environment
-    and the packaged executable.
 -   Verify file permissions and behavior on a clean Windows
     installation.
 -   Ensure application updates do not overwrite or unexpectedly remove

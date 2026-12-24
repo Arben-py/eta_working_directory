@@ -5,7 +5,6 @@
 
 from winotify import Notification ,audio
 from Utilities.constants import *
-from Utilities.icons import notifications
 
 
 class Send_Notification:
@@ -15,7 +14,7 @@ class Send_Notification:
 
     def __init__(self,message_code:int) -> None:
 
-        self.icon = notifications["Main icon"]
+        self.icon = None #notifications["Main icon"]
         self.message_code = message_code 
         self.check_ms()
 

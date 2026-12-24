@@ -19,7 +19,6 @@ import customtkinter as ctk
 import tkinter
 from __widgets__._tooltip_ import CTkToolTip
 import sys
-from Utilities.icons import main_app_icons,sidebar_icons_dict
 from Utilities.responsive import Responsive
 from Utilities.ETA_helpers import *
 from Utilities.constants import USER_FOUND,USER_NOT_FOUND
@@ -43,7 +42,7 @@ session_file = os.path.join(
 __user_new_expense_draft_data__ = "draft.json"
 
 
-def get_startup_data(window_manager:tkinter.Tk,backend:Backend,id:int = None,):
+def get_startup_data(window_manager:tkinter.Tk,backend:Backend,icon_manager:object,id:int = None):
     global username
 
     import time
@@ -55,15 +54,14 @@ def get_startup_data(window_manager:tkinter.Tk,backend:Backend,id:int = None,):
 
     if USER_FOUND in response_code:
         time.sleep(2)
-        main_app_icons()
-        expense_tracker_main_window(backend,window_manager)
+        expense_tracker_main_window(backend,window_manager,icon_manager)
     
     elif response_code == USER_NOT_FOUND:
         print("There was no user found with the id provided from the source.")
         sys.exit()
 
 
-def expense_tracker_main_window(backend,master):
+def expense_tracker_main_window(backend,master,icon_manager):
     global parent_frame ,User_profile,Homepage,Expense_history,Approvals,current_page, sidebar_header,main_frame_width,window,home_button,expenses_button,approvals_button,trips_button,support_button,settings_button,w
 
     #-Create main Window
@@ -88,46 +86,49 @@ def expense_tracker_main_window(backend,master):
     w = Responsive(window)
     
     window.iconbitmap(resource_path("assets\\App_icon\\Expense_icon.ico"))
+    
+    #-Initialises images used in this window
+    icon_manager.expense_tracker_images()
 
     window.deiconify()
     #-Home button icon
-    _normal_home_img = sidebar_icons_dict["Normal_home_icon"]
-    _on_hover_home_img = sidebar_icons_dict["On_hover_home_icon"]
+    _normal_home_img = icon_manager.get_image("Main App","Normal_home_icon") 
+    _on_hover_home_img = icon_manager.get_image("Main App","On_hover_home_icon") 
     _normal_home_img.configure(size=(w.scale_w(35),w.scale_h(35)))
     _on_hover_home_img.configure(size=(w.scale_w(35),w.scale_h(35)))
 
     #-Expense History button icon
-    _normal_expenses_img = sidebar_icons_dict["Normal_expense_icon"]
-    _on_hover_expenses_img = sidebar_icons_dict["On_hover_expense_icon"]
+    _normal_expenses_img = icon_manager.get_image("Main App","Normal_expense_icon")
+    _on_hover_expenses_img = icon_manager.get_image("Main App","On_hover_expense_icon")
     _normal_expenses_img.configure(size=(w.scale_w(35),w.scale_h(35)))
     _on_hover_expenses_img.configure(size=(w.scale_w(35),w.scale_h(35)))
     
     #-Trips button icon
-    _normal_trips_img = sidebar_icons_dict["Normal_trips_icon"]
-    _on_hover_trips_img = sidebar_icons_dict["On_hover_trips_icon"]
+    _normal_trips_img = icon_manager.get_image("Main App","Normal_trips_icon")
+    _on_hover_trips_img = icon_manager.get_image("Main App","On_hover_trips_icon")
     _normal_trips_img.configure(size=(w.scale_w(40),w.scale_h(40)))
     _on_hover_trips_img.configure(size=(w.scale_w(40),w.scale_h(40)))
 
     #-Approvals button icon
-    _normal_approvals_img = sidebar_icons_dict["Normal_approvals_icon"]
-    _on_hover_approvals_img = sidebar_icons_dict["On_hover_approvals_icon"]
+    _normal_approvals_img = icon_manager.get_image("Main App","Normal_approvals_icon")
+    _on_hover_approvals_img = icon_manager.get_image("Main App","On_hover_approvals_icon")
     _normal_approvals_img.configure(size=(w.scale_w(35),w.scale_h(35)))
     _on_hover_approvals_img.configure(size=(w.scale_w(35),w.scale_h(35)))
 
     #-Settings button icon
-    _normal_settings_img = sidebar_icons_dict["Normal_settings_icon"]
-    _on_hover_settings_img = sidebar_icons_dict["On_hover_settings_icon"]
+    _normal_settings_img = icon_manager.get_image("Main App", "Normal_settings_icon")
+    _on_hover_settings_img = icon_manager.get_image("Main App","On_hover_settings_icon")
     _normal_settings_img.configure(size=(w.scale_w(40),w.scale_h(40)))
     _on_hover_settings_img.configure(size=(w.scale_w(40),w.scale_h(40)))
 
     #-Support button icon 
-    _normal_support_img = sidebar_icons_dict["Normal_support_icon"]
-    _on_hover_support_img = sidebar_icons_dict["On_hover_support_icon"]
+    _normal_support_img = icon_manager.get_image("Main App","Normal_support_icon")
+    _on_hover_support_img = icon_manager.get_image("Main App","On_hover_support_icon")
     _normal_support_img.configure(size=(w.scale_w(35),w.scale_h(35)))
     _on_hover_support_img.configure(size=(w.scale_w(35),w.scale_h(35)))
 
     #-Default Profile pic 
-    _default_profile = sidebar_icons_dict["Default_profile_pic"]
+    _default_profile = icon_manager.get_image("Main App","Default_profile_pic")
     _default_profile.configure(size=(w.scale_w(100),w.scale_h(100)))
 
     sidebar_width = w.scale_w(350)
@@ -280,10 +281,10 @@ def expense_tracker_main_window(backend,master):
 
     side_bar.update_idletasks()
 
-    Homepage = ExpenseTrackerHomepage(window,parent_frame=parent_frame,scaler=w,backend=backend)
-    Expense_history = ExpenseTrackerHistory(window,parent_frame,w,backend)
-    Approvals = ExpenseTrackerApprovals(window,parent_frame,w,backend)
-    User_profile = ExpenseTrackerUserProfile(window,parent_frame,w,backend)
+    Homepage = ExpenseTrackerHomepage(window,parent_frame=parent_frame,scaler=w,backend=backend,icon_manager=icon_manager)
+    Expense_history = ExpenseTrackerHistory(window,parent_frame,w,backend,icon_manager)
+    Approvals = ExpenseTrackerApprovals(window,parent_frame,w,backend,icon_manager)
+    User_profile = ExpenseTrackerUserProfile(window,parent_frame,w,backend,icon_manager)
 
     window.after(200,Homepage.initialise_homepage)
     current_page = Homepage.get_current_interface()

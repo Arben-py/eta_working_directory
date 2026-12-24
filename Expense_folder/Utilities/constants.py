@@ -56,7 +56,7 @@ INSUFFICIENT_BALANCE = 800
 
 #-------------- App / exe --------------#
 
-VERSION = "1.2"
+VERSION = "1.2.0"
 APP_NAME = "Expense Tracker App."
 ERROR_ALREADY_EXISTS = 183
 

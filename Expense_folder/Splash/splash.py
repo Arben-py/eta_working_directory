@@ -7,7 +7,8 @@ import time
 import threading
 from tkinter import TclError
 from Utilities.ETA_helpers import LoadingSimulator
-from Utilities.icons import splash_login_icons_dict
+from Utilities.icons import IconManager
+from Utilities.constants import VERSION
 
 
       
@@ -30,7 +31,7 @@ def smooth_fill(progressbar,progress_bar_percentage,splash_finished,splash_windo
                   check_progress_bar(smooth_t,splash_finished,splash_window,loading_dots)
 
 
-def splash_screen_window(splash_finished,master):
+def splash_screen_window(splash_finished,master,icon_manager):
 
       splash_window = tk.Toplevel(master)
       width_of_window = 600
@@ -46,6 +47,8 @@ def splash_screen_window(splash_finished,master):
       splash_window.attributes("-transparentcolor","gray")
       splash_window.attributes("-topmost",True)
       splash_window.overrideredirect(True) 
+
+      icon_manager.splash_images()
 
       
       frame = ctk.CTkFrame(
@@ -73,10 +76,10 @@ def splash_screen_window(splash_finished,master):
 
       version_label = ctk.CTkLabel(
             frame,
-            text= "    Expense Tracker    v1.0.0",
+            text= f"    Expense Tracker    v{VERSION}",
             font=("Garamond",16,'bold'),
             text_color='#ffffff',
-            image=splash_login_icons_dict["Expense Tracker icon"],
+            image=icon_manager.get_image("Splash","Expense Tracker icon"),
             compound="left"
       )
       version_label.pack(side="bottom",padx=20,pady=10)

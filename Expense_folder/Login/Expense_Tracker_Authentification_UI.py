@@ -7,7 +7,6 @@ from __widgets__._ctkdatepicker_ import CtkDatePicker
 import sys
 from Utilities.ETA_helpers import *
 from Utilities.constants import LOGIN_SUCCESS,USER_NOT_FOUND,INCORRECT_DATA,EMAIL_DELIVERED,EMAIL_FAILED,INVALID_DATA_FORMAT,INVALID_ID,SIGN_UP_SUCCESS
-from Utilities.icons import splash_login_icons_dict
 
 
 ctk.deactivate_automatic_dpi_awareness = True
@@ -17,7 +16,7 @@ class ExpenseTrackerLogin:
       Class to manage the login / sign up interface.
       """
 
-      def __init__(self,master_window,__callback__,backend_sys) -> None:
+      def __init__(self,master_window,__callback__,backend_sys,icon_manager) -> None:
 
             # Define class parameters 
             self.master_window = master_window 
@@ -52,6 +51,9 @@ class ExpenseTrackerLogin:
             self.signet_remeber_user = None
             self.adult_role_selected = None 
             self.child_role_selected = None
+
+            # Icon and Image manager
+            self.icon_manager = icon_manager
             
 
             self.initialise_main_window()
@@ -76,12 +78,15 @@ class ExpenseTrackerLogin:
             # Add self.interface_window protocols and bitmap
             self.interface_window.wm_protocol("WM_DELETE_WINDOW",lambda:self._destroy())
             self.interface_window.iconbitmap(default=resource_path("assets\\App_icon\\Expense_icon.ico"))
+            
+            # Initialises images used in this interface
+            self.icon_manager.authentification_images()
 
             # Decorative images
-            _decoration_img = splash_login_icons_dict["Decoration"]
+            _decoration_img = self.icon_manager.get_image("Authentification","Decoration") 
             _decoration_img.configure(size=(self.scaler.scale_w(300),self.scaler.scale_h(270)))
 
-            _decoration_img_text = splash_login_icons_dict["Decoration text"]
+            _decoration_img_text = self.icon_manager.get_image("Authentification","Decoration text")
             _decoration_img_text.configure(size=(self.scaler.scale_w(320),self.scaler.scale_h(94)))
 
             
