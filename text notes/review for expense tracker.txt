@@ -1,0 +1,13 @@
+	
+	Review of expense tracker. 
+
+		bug on UI elements beacuse of different resolutions and dpi values. 
+	
+		Premission errors.wich can be a security hazard. 
+
+		Fix the profile image on the sidebar and change the UI of control panel of user profile. 
+
+		Update the logout functionality so do data is stored inisde of the chached widgets and 
+		navigate back to main interface in Authentification module.
+
+		
